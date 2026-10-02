@@ -1,0 +1,9 @@
+# Core JARVIS dependencies
+# The exact historical HippoRAG version was not recorded in the original notebook.
+hipporag>=2.0.0a4
+openai>=1.0
+pandas>=2.0
+openpyxl>=3.1
+Pillow>=10.0
+requests>=2.31
+tqdm>=4.66
