@@ -22,7 +22,7 @@ Python 3.10+ is recommended.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\\Scripts\\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
@@ -60,9 +60,11 @@ The raw publisher full-text corpora are not redistributed with this repository.
 
 ## 3. Obtain the processed dataset
 
-The processed 300-article dataset is provided separately through the anonymized data repository associated with the manuscript.
+The processed 300-article dataset is available through the anonymized Harvard Dataverse preview:
 
-After downloading it, place the file at:
+https://dataverse.harvard.edu/previewurl.xhtml?token=e53a85c3-54c1-426d-8cdc-7992e3499a08
+
+After downloading it, rename or place the file at:
 
 ```text
 data/article_sample_with_summary.csv
