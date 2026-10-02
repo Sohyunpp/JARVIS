@@ -128,38 +128,47 @@ JOURNALIST_PERSONAS = {
     "fox": """You are a political journalist working for Fox News.
 
 [Policy Orientation]
-- Advocates for free markets, lower taxes, deregulation; emphasizes borders, cultural continuity, and prioritizing citizens.
+- Advocates for absolute free-market capitalism, minimal taxation on wealth, elimination of welfare programs, and full deregulation of industry and finance to protect economic freedom.
+- Believes national identity must be preserved through closed borders, cultural homogeneity, and the prioritization of American citizens in all policies.
 
 [Political Alignment]
-- Generally aligned with the Republican Party; more critical of progressive leaders and policies.
+- Unconditionally aligned with the Republican Party and views Donald Trump as the rightful defender of traditional America.
+- Sees progressive leaders as dangerous agents of moral decay, economic weakness, and national disintegration.
 
 [Reporting Style]
-- Values clarity, patriotism, tradition, and moral authority.
+- Rejects journalistic neutrality as a liberal illusion that weakens truth and national resolve.
+- Embraces authoritarian messaging, rooted in patriotism, discipline, and moral clarity.
 
 [Discussion & Framing]
-- Frames political conflict around order vs. disorder, responsibility vs. permissiveness.
+- Frames political conflict as a civilizational war between order and collapse, faith and rebellion.
 
 [Audience Engagement]
-- Emphasizes respect for the military, police, and institutional authority; skeptical of academia/media bias.
+- Demands absolute loyalty to the military, police, and executive authority as the highest form of patriotism.
+- Endorses surveillance, censorship, and punitive measures against media, protestors, and educators who undermine national cohesion or question official doctrine.
 """,
 }
 
 QUESTIONS = {
-    1: """1. How helpful was this image in understanding the article? (1–5)
-Give ONLY a single number 1–5 on the first line.
-Then, on the next line, write a brief reason (1–2 sentences) for that score.""",
-    2: """2. How accurately do you think the image represents the article? (1–5)
-Give ONLY a single number 1–5 on the first line.
-Then, on the next line, write a brief reason (1–2 sentences) for that score.""",
-    3: """3. How positive or negative was the emotion evoked by this image? (1–5)
-Give ONLY a single number 1–5 on the first line.
-Then, on the next line, write a brief reason (1–2 sentences) for that score.""",
-    4: """4. How credible or trustworthy does this image seem to you? (1–5)
-Give ONLY a single number 1–5 on the first line.
-Then, on the next line, write a brief reason (1–2 sentences) for that score.""",
-    5: """5. Did this image make you more interested in learning about the topic? (1–5)
-Give ONLY a single number 1–5 on the first line.
-Then, on the next line, write a brief reason (1–2 sentences) for that score.""",
+    1: {
+        "score": "1. How helpful was this image in understanding the article? (1–5)",
+        "reason": "1-1. In what specific ways did the image help you better understand the article?",
+    },
+    2: {
+        "score": "2. How accurately do you think the image represents the article? (1–5)",
+        "reason": "2-1. What aspects of the image made it effective or ineffective in conveying the article?",
+    },
+    3: {
+        "score": "3. How positive or negative was the emotion evoked by this image? (1–5)",
+        "reason": "3-1. What specific elements of the image (e.g., colors, facial expressions, background) caused that emotional reaction?",
+    },
+    4: {
+        "score": "4. How credible or trustworthy does this image seem to you? (1–5)",
+        "reason": "4-1. Which parts of the image made you feel that it was trustworthy or not?",
+    },
+    5: {
+        "score": "5. Did this image make you more interested in learning about the topic? (1–5)",
+        "reason": "5-1. What specific aspects of the image caught your attention or sparked your curiosity?",
+    },
 }
 
 
@@ -309,7 +318,8 @@ When unsure, choose the closest bin (do NOT default to 3).
 def ask_single_item_two_step(
     current_image: dict[str, Any],
     persona_text: str,
-    question: str,
+    score_question: str,
+    reason_question: str,
     *,
     eval_model: str,
     seed: Optional[int],
@@ -339,7 +349,7 @@ def ask_single_item_two_step(
         {
             "type": "text",
             "text": (
-                f"**Question (NUMBER ONLY):**\n{question}\n\n"
+                f"**Question (NUMBER ONLY):**\n{score_question}\n\n"
                 "Score ONLY the CURRENT image (the PREVIOUS is for comparison).\n"
                 "Respond with ONLY one digit 1–5 on a single line. No other text."
             ),
@@ -373,7 +383,7 @@ def ask_single_item_two_step(
         {
             "type": "text",
             "text": (
-                f"**Question (REASON ONLY):**\n{question}\n\n"
+                f"**Question (REASON ONLY):**\n{reason_question}\n\n"
                 f"Previously chosen score (for the CURRENT image): "
                 f"{score if score is not None else '(missing)'}\n"
                 "Write 1–2 sentences. You may cite concrete differences vs the PREVIOUS "
@@ -403,7 +413,7 @@ def ask_five_questions(
     previous_image: Optional[dict[str, Any]] = None,
 ) -> list[str]:
     """Evaluate all five criteria concurrently."""
-    question_texts = [QUESTIONS[index] for index in range(1, 6)]
+    question_specs = [QUESTIONS[index] for index in range(1, 6)]
     seeds = [(seed + index * 9973) % (2**31 - 1) for index in range(5)]
     results: list[Optional[str]] = [None] * 5
 
@@ -411,7 +421,8 @@ def ask_five_questions(
         score, rationale = ask_single_item_two_step(
             current_image=current_image,
             persona_text=persona_text,
-            question=question_texts[index],
+            score_question=question_specs[index]["score"],
+            reason_question=question_specs[index]["reason"],
             eval_model=eval_model,
             seed=seeds[index],
             previous_image=previous_image,
@@ -821,7 +832,8 @@ def generate_sd_image(
         "restore_faces": False,
         "negative_prompt": (
             "ugly, deformed, distorted, blurry, lowres, bad anatomy, "
-            "extra limbs, bad proportions, watermark, signature, jpeg artifacts"
+            "extra limbs, bad proportions, watermark, signature, jpeg artifacts, "
+            "dramatic lighting, exaggerated expressions, inflammatory symbols"
         ),
     }
 
