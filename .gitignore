@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Generated outputs and local indexes
+outputs/
+*.png
+
+# Raw publisher full-text corpora (not redistributed)
+CNN_latest*.xlsx
+FoxNews_latest*.xlsx
+data/raw/
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
